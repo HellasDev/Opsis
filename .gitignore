@@ -1,3 +1,13 @@
-/target
+/target/
 /dist/
+
+# Local editor and operating-system files.
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
 
