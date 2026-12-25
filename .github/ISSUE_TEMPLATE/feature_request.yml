@@ -1,0 +1,39 @@
+name: Feature request
+description: Propose a change that solves a concrete developer or administrator problem.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to accomplish, and what currently prevents it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected workflow and degraded states.
+    validations:
+      required: true
+  - type: input
+    id: platforms
+    attributes:
+      label: Affected platforms
+      placeholder: Linux, macOS, Windows or shared behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and scope
+      description: Explain existing workarounds and whether a new capability, mutation or data source is required.
+  - type: checkboxes
+    id: design
+    attributes:
+      label: Design awareness
+      options:
+        - label: I checked the technical plan and this proposal does not duplicate an existing v1 feature.
+          required: true

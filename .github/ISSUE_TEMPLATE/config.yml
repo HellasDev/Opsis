@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/HellasDev/Opsis/security/advisories/new
+    about: Report security issues privately, not as a public issue.
+  - name: Project documentation
+    url: https://github.com/HellasDev/Opsis#readme
+    about: Read installation, usage, configuration and validation guidance.

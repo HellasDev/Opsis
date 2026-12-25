@@ -3,7 +3,7 @@
 **Status:** Foundation specification and source of truth (agent-oriented)  
 **Product and repository name:** `Opsis`  
 **Cargo package and binary:** `opsis`  
-**Revision:** 47 — Native macOS PTY CI passes and v0.1.0 release assets are published
+**Revision:** 48 — Dual open-source license and SignPath Foundation readiness are established
 
 This document defines the foundation before implementation starts. It is the first file an agent should read before changing the project. The implementation may add detail, but it must not silently contradict these rules.
 
@@ -834,6 +834,12 @@ Publish documented builds for the tested Linux, macOS, and Windows targets, incl
 - **Phase 6 — macOS:** complete for the recorded native Intel runner. GitHub Actions `macos-26-intel` executed native lsof, launchd, Unified Logging, storage and process checks, plus a real kernel-PTY Opsis flow (Overview → Logs → Help → Processes → clean quit), clippy and release build. Named manual Terminal/iTerm2 and physical Greek-keyboard sessions are not claimed as separately exercised.
 - **Phase 7 — Windows:** complete for the modern Windows/ConPTY path. Native System/Process, IP Helper, SCM, Event Log, sacrificial-child control and a real `CreatePseudoConsole` end-to-end TUI flow pass locally. Windows OpenSSH is unavailable on the recorded host and is not claimed; legacy conhost is not claimed.
 - **Phase 8 — release:** complete for the automated v0.1.0 release record. The public `HellasDev/Opsis` repository builds with `--locked`; GitHub Actions run `51756446532` is green on Ubuntu, macOS Intel and Windows; release binaries and SHA-256 checksums are published with the v0.1.0 release. The remaining unrecorded manual sessions listed above are outside the automated claim.
+
+### Open-source licensing and distribution readiness
+
+Opsis source is dual licensed under MIT OR Apache-2.0, with the complete texts in `LICENSE-MIT` and `LICENSE-APACHE`. Both are OSI-approved permissive options and do not constitute commercial dual-licensing. Contributions intentionally submitted for inclusion use the same dual license unless explicitly stated otherwise. Contribution, conduct, security, privacy, changelog, issue/PR and dependency-maintenance files are part of the public repository (ADR 0034).
+
+SignPath Foundation is the intended future free signing route for this individual-maintained open-source project. The public [code signing policy](docs/CODE_SIGNING_POLICY.md) records current unsigned status, planned SignPath provenance, privacy and committer/reviewer/approver roles. No SignPath certificate or signing workflow is claimed before an application is accepted. Windows executables now embed ProductName Opsis and consistent product/file version metadata for future signing restrictions.
 
 ---
 

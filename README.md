@@ -1,12 +1,16 @@
 # Opsis
 
 [![CI](https://github.com/HellasDev/Opsis/actions/workflows/ci.yml/badge.svg)](https://github.com/HellasDev/Opsis/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/HellasDev/Opsis)](https://github.com/HellasDev/Opsis/releases)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 Cross-platform terminal host inspection for developers and system administrators.
 
-> **Status: v0.1.0 release candidate verified on native Linux, macOS and Windows CI.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
+> **Status: v0.1.0 released and verified on native Linux, macOS and Windows CI.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
 
 The source of truth for every design and implementation decision is [`serv-technical-plan-app-tui-menonoma-Opsis.md`](serv-technical-plan-app-tui-menonoma-Opsis.md). Read its three non-negotiable priorities first: deliberate engineering, cross-platform by design, and a designed user experience.
+
+**Project links:** [Releases](https://github.com/HellasDev/Opsis/releases) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Code signing policy](docs/CODE_SIGNING_POLICY.md) · [Changelog](CHANGELOG.md) · [License](#license)
 
 ## What exists now
 
@@ -68,10 +72,10 @@ Prerequisites:
 - A native linker: MSVC Build Tools on Windows, the platform C toolchain on Unix-like systems.
 
 ```sh
-cargo build
-cargo test --workspace --all-targets
-cargo clippy --all-targets --all-features -- -D warnings
-cargo fmt --check
+cargo build --locked
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo fmt --all -- --check
 cargo run -- --help
 ```
 
@@ -86,6 +90,8 @@ opsis --version
 ```
 
 Release artifacts are published on [GitHub Releases](https://github.com/HellasDev/Opsis/releases). The recorded clean-staging results and release validation are in [`docs/verification/2026-12-25-release-readiness.md`](docs/verification/2026-12-25-release-readiness.md).
+
+The v0.1.0 Windows executable is unsigned while Opsis prepares its future SignPath Foundation application. Windows can therefore show the normal SmartScreen unknown-publisher prompt on first download. The intended signing process, roles and provenance rules are documented in the [code signing policy](docs/CODE_SIGNING_POLICY.md).
 
 ## Configuration
 
@@ -136,7 +142,7 @@ The Phase 0 shell implements:
 
 Mouse reporting is enabled while the interactive TUI owns the terminal. Left click selects tabs/rows/actions and activates button badges; double click opens or runs the selected item; the wheel scrolls; track click and drag move scrollbars. Capture is disabled before terminal restoration.
 
-Process sorting is implemented. Log source selection, filtering, wrapping, pause/resume and bounded history are implemented in shared application state; Linux and macOS log providers arrive in their native slices.
+Process sorting and every Logs workflow are implemented on all three platforms. Log source selection, follow/pause, wrapping, filtering, bounded history and structured investigation operate over the native Windows Event Log, Linux journald and macOS Unified Logging adapters.
 
 The footer reports state or a notice. Directly below it, a persistent button bar shows the shared primary controls on every tab and any real contextual shortcuts. Press `?` or `F1` to open the single complete key-reference window containing every global, modal, text-entry, Inspector and view-specific binding.
 
@@ -173,7 +179,7 @@ Repository: <https://github.com/HellasDev/Opsis>
 
 Cross-platform parity is an acceptance requirement, not an assumption. The shared System, Process, process-control and interface adapters compile for Linux, macOS and Windows; `tests/native_provider.rs` and the sacrificial-child control test execute natively in each CI matrix job. Windows has an additional native IP Helper socket test.
 
-The socket, service and log domain contracts now have native adapters on Linux, macOS and Windows. Runtime parity still depends on native CI passing for the target-specific systemd/journalctl, launchd/log and shared command adapters, plus the real-terminal matrix. Features are claimed only after their native tests pass in CI; compile success is not treated as runtime proof.
+The socket, service and log domain contracts have native adapters on Linux, macOS and Windows. The public GitHub Actions matrix passes native tests, clippy and release builds on Ubuntu, macOS Intel and Windows. Features are claimed only after native checks pass; compile success is not treated as runtime proof.
 
 On 2026-12-25, Fedora Linux 45 x86_64 was exercised as an ordinary user through actual PTYs. The functional audit passed live data, keyboard/Inspector flows, current-user systemd/journal navigation, real mouse tab/row clicks and clean quit; see [`docs/verification/2026-12-25-fedora-45-linux-pty.md`](docs/verification/2026-12-25-fedora-45-linux-pty.md). The Phase 5 terminal matrix then passed **79 Linux tests**, `40×10`, `60×16`, `80×24`, `120×36`, ASCII/no-color, resize round-trip, early/live Ctrl+C, TERM=dumb refusal and startup/config cases; see [`docs/verification/2026-12-25-fedora-terminal-matrix.md`](docs/verification/2026-12-25-fedora-terminal-matrix.md).
 
@@ -184,4 +190,31 @@ The stress/latency audit in [`docs/verification/2026-12-25-fedora-stress-latency
 Fedora tmux 3.8 and GNU Screen 5.0.3 were exercised in a disposable rootless container; see [`docs/verification/2026-12-25-fedora-multiplexers.md`](docs/verification/2026-12-25-fedora-multiplexers.md). Windows now has a real `CreatePseudoConsole` integration test that launches `opsis.exe`, renders Overview, Logs with native Event Log rows, Help and Processes, then verifies clean exit; see [`docs/verification/2026-12-25-windows-conpty.md`](docs/verification/2026-12-25-windows-conpty.md).
 
 GitHub Actions run `51756446532` made the native matrix green: Ubuntu, `macos-26-intel` and Windows passed tests, clippy and release builds. The macOS job runs native lsof/launchd/log/storage/process checks and a real kernel-PTY TUI flow. Release assets are attached under [v0.1.0](https://github.com/HellasDev/Opsis/releases/tag/v0.1.0).
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the design-document workflow, platform constraints, validation commands, review rules and Developer Certificate of Origin sign-off.
+
+## Security
+
+Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/HellasDev/Opsis/security/advisories/new). Do not post exploit details or sensitive host data in a public issue. The supported versions and security-sensitive boundaries are listed in [SECURITY.md](SECURITY.md).
+
+## Privacy and code signing
+
+Opsis has no telemetry or Opsis-operated network service and does not upload inspected host data. See [PRIVACY.md](PRIVACY.md) for the complete statement.
+
+The project is preparing a future application to SignPath Foundation. Current release artifacts are unsigned, and no SignPath certificate is claimed until a signed release is actually published. Under the planned policy, after acceptance: **“Free code signing provided by SignPath.io, certificate by SignPath Foundation.”** See the [Code signing policy](docs/CODE_SIGNING_POLICY.md) for current status, roles and planned provenance controls.
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in Opsis by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
 
