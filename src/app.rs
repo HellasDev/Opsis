@@ -1537,6 +1537,66 @@ mod tests {
     }
 
     #[test]
+    fn non_latin_letters_keep_layout_independent_controls_available() {
+        let mut state = app_state();
+        for letter in ['α', 'λ', 'κ', 'σ'] {
+            assert_eq!(map_key(&state, key(KeyCode::Char(letter))), None);
+        }
+        assert_eq!(map_key(&state, key(KeyCode::Tab)), Some(Action::NextTab));
+        assert_eq!(
+            map_key(&state, key(KeyCode::BackTab)),
+            Some(Action::PreviousTab)
+        );
+        assert_eq!(
+            map_key(&state, key(KeyCode::Enter)),
+            Some(Action::OpenProcessDetails)
+        );
+        assert_eq!(map_key(&state, key(KeyCode::Esc)), None);
+        assert_eq!(map_key(&state, key(KeyCode::F(1))), Some(Action::Help));
+        assert_eq!(map_key(&state, key(KeyCode::F(5))), Some(Action::Refresh));
+        assert_eq!(map_key(&state, key(KeyCode::F(6))), Some(Action::OpenSort));
+        assert_eq!(
+            map_key(&state, KeyEvent::new(KeyCode::F(6), KeyModifiers::SHIFT),),
+            Some(Action::SortReverse)
+        );
+        assert_eq!(
+            map_key(
+                &state,
+                KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL)
+            ),
+            Some(Action::BeginFilter)
+        );
+        assert_eq!(
+            map_key(
+                &state,
+                KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL)
+            ),
+            Some(Action::GoTo)
+        );
+        state.set_tab(Tab::Network);
+        assert_eq!(
+            map_key(&state, key(KeyCode::F(2))),
+            Some(Action::NetworkModeNext)
+        );
+        state.set_tab(Tab::Logs);
+        assert_eq!(
+            map_key(&state, key(KeyCode::F(3))),
+            Some(Action::LogFollowToggle)
+        );
+        assert_eq!(
+            map_key(&state, key(KeyCode::F(4))),
+            Some(Action::LogWrapToggle)
+        );
+        assert_eq!(
+            map_key(
+                &state,
+                KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)
+            ),
+            Some(Action::Quit)
+        );
+    }
+
+    #[test]
     fn kill_confirmation_requires_an_explicit_choice() {
         let mut state = app_state();
         let target = state.selected_process_target().expect("target");
