@@ -2,8 +2,8 @@
 
 ## Current status
 
-The v0.1.0 and v0.1.1 Windows artifacts are unsigned. Opsis is preparing an
-application to SignPath Foundation for free open-source signing. Until that
+All Windows artifacts published through v0.1.2 are unsigned. Opsis is preparing
+an application to SignPath Foundation for free open-source signing. Until that
 application is accepted and a signed release is published, Windows may show the
 standard SmartScreen warning for a new unsigned publisher.
 

@@ -2,7 +2,13 @@
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-binary=${1:-"$root/target/release/opsis"}
+if [ "$#" -ge 1 ]; then
+    binary=$1
+elif [ -x "$root/opsis" ]; then
+    binary="$root/opsis"
+else
+    binary="$root/target/release/opsis"
+fi
 prefix=${PREFIX:-"$HOME/.local"}
 bindir=${BINDIR:-"$prefix/bin"}
 datadir=${DATADIR:-"$prefix/share"}

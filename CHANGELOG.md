@@ -6,17 +6,26 @@ All notable changes to Opsis are documented here. Releases follow
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-25
+
 ### Added
 
-- Opsis branding in the README and native launcher icons for Windows, Linux,
+- New Opsis artwork in the README and native launcher icons for Windows, Linux,
   and macOS.
-- Installation scripts for the Linux desktop entry and macOS application bundle.
+- Windows installation into the Start Menu, a Linux desktop entry installer,
+  and a macOS `Opsis.app` bundle.
 - A Buy Me a Coffee support section and QR code in the README.
+- Packaged Windows, Linux, and macOS release artifacts in CI.
 
 ### Changed
 
 - Updated GitHub Actions checkout and artifact-upload actions and the direct
   Windows API dependency through Dependabot changes.
+
+### Fixed
+
+- Bounded CI job and Cargo step execution so a stalled runner cannot remain
+  active indefinitely.
 
 ## [0.1.1] - 2026-12-25
 
@@ -46,3 +55,4 @@ All notable changes to Opsis are documented here. Releases follow
 
 [0.1.0]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.0
 [0.1.1]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.1
+[0.1.2]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.2

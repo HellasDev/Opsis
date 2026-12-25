@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/opsis-logo.jpg" alt="Opsis logo" width="220">
+  <img src="docs/assets/opsis-logo.png" alt="Opsis eye and terminal prompt logo" width="220">
 </p>
 
 # Opsis
@@ -96,8 +96,8 @@ opsis --help
 opsis --version
 ```
 
-The v0.1.0 and v0.1.1 Windows executables are unsigned. Windows may show its
-standard SmartScreen prompt for a new publisher. See the
+Windows executables are unsigned. Windows may show its standard SmartScreen
+prompt for a new publisher. See the
 [code signing policy](docs/CODE_SIGNING_POLICY.md).
 
 ## Launch from the desktop
@@ -105,17 +105,20 @@ standard SmartScreen prompt for a new publisher. See the
 The application icon is installed where each operating system expects to find
 it. The logo is not drawn inside the TUI.
 
-- **Windows:** `opsis.ico` is embedded in `opsis.exe`, so Explorer, Start, the
-  taskbar, and shortcuts use the Opsis icon.
-- **Linux:** `sh scripts/install-linux.sh [path-to-opsis]` installs the binary,
-  icons, and `io.github.hellasdev.opsis.desktop` under `~/.local`. Set
-  `PREFIX=/usr/local` for a system-wide installation with the required
-  permissions.
-- **macOS:** `sh scripts/package-macos.sh [path-to-opsis]` creates
-  `dist/Opsis.app` with `AppIcon.icns` and `Info.plist` for Finder, Launchpad,
-  and Spotlight.
+- **Windows:** `opsis.ico` is embedded in `opsis.exe`, so Explorer and shortcuts
+  show the Opsis icon immediately. Extract the release ZIP and run `Install.cmd`
+  to copy Opsis to `%LOCALAPPDATA%\Programs\Opsis` and add it to the Start Menu.
+- **Linux:** extract the release archive and run
+  `sh scripts/install-linux.sh`. The installer registers the desktop entry and
+  native icons under `~/.local`. Set `PREFIX=/usr/local` for a system-wide
+  installation with the required permissions.
+- **macOS:** extract `Opsis.app` from the release ZIP and move it to
+  Applications. The bundle includes `AppIcon.icns` for Finder, Launchpad, and
+  Spotlight.
 
-The source artwork is [docs/assets/opsis-logo.jpg](docs/assets/opsis-logo.jpg).
+The README uses the transparent [Opsis logo](docs/assets/opsis-logo.png). The
+native launcher icons are generated from
+[opsis-app-icon.png](packaging/brand/opsis-app-icon.png).
 
 ## Configuration
 

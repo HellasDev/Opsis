@@ -34,12 +34,25 @@ jobs:
       - name: Release build
         timeout-minutes: 10
         run: cargo build --locked --release
-      - name: Upload release binary
+      - name: Package Linux release
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        shell: bash
+        run: sh scripts/package-linux.sh
+      - name: Package macOS release
+        if: runner.os == 'macOS'
+        timeout-minutes: 5
+        shell: bash
+        run: sh scripts/package-macos-release.sh
+      - name: Package Windows release
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: Upload packaged release
         uses: actions/upload-artifact@v7
         with:
-          name: opsis-${{ matrix.os }}
-          path: |
-            target/release/opsis
-            target/release/opsis.exe
+          name: opsis-release-${{ runner.os }}
+          path: dist/*
           if-no-files-found: error
 
