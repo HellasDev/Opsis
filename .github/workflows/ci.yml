@@ -29,4 +29,12 @@ jobs:
         run: cargo test --locked --workspace --all-targets
       - name: Release build
         run: cargo build --locked --release
+      - name: Upload release binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: opsis-${{ matrix.os }}
+          path: |
+            target/release/opsis
+            target/release/opsis.exe
+          if-no-files-found: error
 
