@@ -1,0 +1,49 @@
+[package]
+name = "opsis"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Cross-platform terminal host inspection for developers and system administrators"
+repository = "https://github.com/HellasDev/Opsis"
+default-run = "opsis"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+crossterm = "0.29"
+directories = "6.0"
+ratatui = "0.30.2"
+serde = { version = "1.0", features = ["derive"] }
+sysinfo = "0.40"
+thiserror = "2.0"
+toml = "1.2"
+unicode-width = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+quick-xml = "0.43"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_EventLog",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+serde_json = "1.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
