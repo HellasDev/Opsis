@@ -351,6 +351,11 @@ fn provider_panic_becomes_a_source_error_and_the_worker_remains_usable() {
     let error = app.state.system.error.as_ref().expect("worker panic error");
     assert!(error.message.contains("provider exploded"));
     assert_eq!(calls.load(Ordering::Acquire), 1);
+    let process_deadline = Instant::now() + Duration::from_secs(2);
+    while app.state.processes.value.is_none() && Instant::now() < process_deadline {
+        app.tick(start);
+        std::thread::sleep(Duration::from_millis(5));
+    }
     assert!(app.state.processes.value.is_some());
 
     let retry = start + Duration::from_secs(3);
