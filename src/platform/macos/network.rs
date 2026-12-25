@@ -292,7 +292,8 @@ mod tests {
             rows[0].owner.as_ref().unwrap().name.as_deref(),
             Some("nginx")
         );
-        assert_eq!(rows[1].remote, Some("127.0.0.1:50000".parse().unwrap()));
+        assert_eq!(rows[1].local, "127.0.0.1:50000".parse().unwrap());
+        assert_eq!(rows[1].remote, Some("[2001:db8::1]:443".parse().unwrap()));
         assert_eq!(rows[2].local, "[2001:db8::10]:50001".parse().unwrap());
         assert_eq!(rows[2].remote, Some("[2001:db8::20]:443".parse().unwrap()));
         let node_owner = rows[2].owner.as_ref().expect("node owner");
