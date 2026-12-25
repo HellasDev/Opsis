@@ -1,4 +1,4 @@
-//! Windows adapters arrive after the Linux vertical slices.
+//! Windows native adapters.
 
 mod logs;
 mod network;

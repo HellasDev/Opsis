@@ -1,11 +1,9 @@
-//! Linux adapters. Phase 0 keeps each domain honest until its vertical slice lands.
+//! Linux native adapters.
 
 mod logs;
 mod network;
-mod process;
 mod service;
 mod storage;
-mod system;
 
 pub(super) fn create_platform() -> super::Platform {
     let mut platform = super::unsupported::create_platform();

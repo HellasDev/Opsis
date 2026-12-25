@@ -1,4 +1,4 @@
-//! macOS adapters arrive after the Linux vertical slices.
+//! macOS native adapters.
 
 mod logs;
 mod network;
