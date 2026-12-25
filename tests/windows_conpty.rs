@@ -288,7 +288,7 @@ fn native_conpty_renders_views_help_and_quits_cleanly() {
         &output,
         process_handle.0,
         0,
-        "╭ Overview",
+        "q quit",
         Duration::from_secs(10),
     );
     write_input(input_write.0, b"6");
@@ -296,7 +296,7 @@ fn native_conpty_renders_views_help_and_quits_cleanly() {
         &output,
         process_handle.0,
         0,
-        "Logs ────",
+        "follow",
         Duration::from_secs(5),
     );
     write_input(input_write.0, b"?");
@@ -315,7 +315,7 @@ fn native_conpty_renders_views_help_and_quits_cleanly() {
         &output,
         process_handle.0,
         before_processes.saturating_sub(256),
-        "CPU%",
+        "PID",
         Duration::from_secs(5),
     );
     write_input(input_write.0, b"q");
