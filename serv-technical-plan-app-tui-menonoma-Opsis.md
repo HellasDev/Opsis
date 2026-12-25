@@ -3,7 +3,7 @@
 **Status:** Foundation specification and source of truth (agent-oriented)  
 **Product and repository name:** `Opsis`  
 **Cargo package and binary:** `opsis`  
-**Revision:** 46 — Phases 0–5 and modern Windows ConPTY verified; macOS and publication blockers recorded
+**Revision:** 47 — Native macOS PTY CI passes and v0.1.0 release assets are published
 
 This document defines the foundation before implementation starts. It is the first file an agent should read before changing the project. The implementation may add detail, but it must not silently contradict these rules.
 
@@ -831,9 +831,9 @@ Publish documented builds for the tested Linux, macOS, and Windows targets, incl
 ### Recorded gate ledger — 2026-12-25
 
 - **Phases 0–5:** complete for the recorded Linux/Windows shared foundation. Fedora 45 real PTY matrices cover SSH-like transport, sizes, profiles, latency, stress and cleanup; tmux 3.8 and GNU Screen 5.0.3 were exercised in a rootless disposable container. The Phase 5 review evidence is the set of dated files under `docs/verification/`.
-- **Phase 6 — macOS:** not complete. The target compiles under clippy and all native macOS adapters/tests exist, but no real macOS process or Terminal/iTerm2/iTerm-style PTY has executed them. This cannot be inferred from cross-compilation or a Linux container.
+- **Phase 6 — macOS:** complete for the recorded native Intel runner. GitHub Actions `macos-26-intel` executed native lsof, launchd, Unified Logging, storage and process checks, plus a real kernel-PTY Opsis flow (Overview → Logs → Help → Processes → clean quit), clippy and release build. Named manual Terminal/iTerm2 and physical Greek-keyboard sessions are not claimed as separately exercised.
 - **Phase 7 — Windows:** complete for the modern Windows/ConPTY path. Native System/Process, IP Helper, SCM, Event Log, sacrificial-child control and a real `CreatePseudoConsole` end-to-end TUI flow pass locally. Windows OpenSSH is unavailable on the recorded host and is not claimed; legacy conhost is not claimed.
-- **Phase 8 — release:** prepared but not published. A clean source archive builds with `--locked`, tests, clippy and release; Windows and Linux release binaries are packaged with SHA-256 checksums. The parent git repository cannot dispatch the project-local workflow, and `HellasDev/Opsis` does not yet exist. Native macOS CI and publication remain external blockers, so the release gate is not marked complete.
+- **Phase 8 — release:** complete for the automated v0.1.0 release record. The public `HellasDev/Opsis` repository builds with `--locked`; GitHub Actions run `51756446532` is green on Ubuntu, macOS Intel and Windows; release binaries and SHA-256 checksums are published with the v0.1.0 release. The remaining unrecorded manual sessions listed above are outside the automated claim.
 
 ---
 

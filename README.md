@@ -1,8 +1,10 @@
 # Opsis
 
+[![CI](https://github.com/HellasDev/Opsis/actions/workflows/ci.yml/badge.svg)](https://github.com/HellasDev/Opsis/actions/workflows/ci.yml)
+
 Cross-platform terminal host inspection for developers and system administrators.
 
-> **Status: Phases 0–5 and modern Windows ConPTY are verified in recorded environments; macOS native execution and repository publication remain open.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
+> **Status: v0.1.0 release candidate verified on native Linux, macOS and Windows CI.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
 
 The source of truth for every design and implementation decision is [`serv-technical-plan-app-tui-menonoma-Opsis.md`](serv-technical-plan-app-tui-menonoma-Opsis.md). Read its three non-negotiable priorities first: deliberate engineering, cross-platform by design, and a designed user experience.
 
@@ -180,4 +182,6 @@ The idle-resource audit in [`docs/verification/2026-12-25-fedora-idle-resource.m
 The stress/latency audit in [`docs/verification/2026-12-25-fedora-stress-latency.md`](docs/verification/2026-12-25-fedora-stress-latency.md) records 50k-process/socket and 20k interface/service/filesystem rendered states, 2k retained logs, megabyte hostile strings, caught worker panics, 150 ms+150 ms artificial transport delay, rapid key bursts and loss of the PTY/SSH channel. The final large-list render took 159 ms in the optimized Fedora test and reached the correct selected rows with bounded output.
 
 Fedora tmux 3.8 and GNU Screen 5.0.3 were exercised in a disposable rootless container; see [`docs/verification/2026-12-25-fedora-multiplexers.md`](docs/verification/2026-12-25-fedora-multiplexers.md). Windows now has a real `CreatePseudoConsole` integration test that launches `opsis.exe`, renders Overview, Logs with native Event Log rows, Help and Processes, then verifies clean exit; see [`docs/verification/2026-12-25-windows-conpty.md`](docs/verification/2026-12-25-windows-conpty.md).
+
+GitHub Actions run `51756446532` made the native matrix green: Ubuntu, `macos-26-intel` and Windows passed tests, clippy and release builds. The macOS job runs native lsof/launchd/log/storage/process checks and a real kernel-PTY TUI flow. Release assets are attached under [v0.1.0](https://github.com/HellasDev/Opsis/releases/tag/v0.1.0).
 
