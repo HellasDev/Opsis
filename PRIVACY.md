@@ -14,7 +14,7 @@ sensitive; they are processed in memory for display and are not persisted or
 transmitted by Opsis. The optional configuration file stores display and refresh
 preferences only. It does not collect credentials or upload inspected content.
 
-Windows v0.1.0 artifacts have not yet been code-signed. When signing is enabled,
+Windows v0.1.0 and v0.1.1 artifacts have not yet been code-signed. When signing is enabled,
 the signing provider receives the release artifact and provenance metadata
 needed to sign it; inspected host data is never part of a signing request.
 

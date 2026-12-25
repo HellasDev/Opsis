@@ -6,12 +6,19 @@ All notable changes to Opsis are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
 ### Added
 
 - Dual MIT OR Apache-2.0 licensing and open-source contribution terms.
 - Community governance, security reporting, privacy and code-signing policies.
 - Issue, pull-request and dependency-maintenance repository templates.
 - Windows product and version resource metadata for release provenance.
+
+### Fixed
+
+- Stabilized the worker-panic isolation test so it waits independently for the
+  Process collector result on slower CI runners.
 
 ## [0.1.0] - 2026-12-25
 
@@ -26,3 +33,4 @@ All notable changes to Opsis are documented here. The project follows
 - Linux Fedora PTY, tmux/Screen, resource, stress and latency verification.
 
 [0.1.0]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.0
+[0.1.1]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.1

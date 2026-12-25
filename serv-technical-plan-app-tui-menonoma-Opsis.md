@@ -3,7 +3,7 @@
 **Status:** Foundation specification and source of truth (agent-oriented)  
 **Product and repository name:** `Opsis`  
 **Cargo package and binary:** `opsis`  
-**Revision:** 48 — Dual open-source license and SignPath Foundation readiness are established
+**Revision:** 49 — v0.1.1 is the first fully dual-licensed release with SignPath-ready provenance metadata
 
 This document defines the foundation before implementation starts. It is the first file an agent should read before changing the project. The implementation may add detail, but it must not silently contradict these rules.
 
@@ -833,13 +833,13 @@ Publish documented builds for the tested Linux, macOS, and Windows targets, incl
 - **Phases 0–5:** complete for the recorded Linux/Windows shared foundation. Fedora 45 real PTY matrices cover SSH-like transport, sizes, profiles, latency, stress and cleanup; tmux 3.8 and GNU Screen 5.0.3 were exercised in a rootless disposable container. The Phase 5 review evidence is the set of dated files under `docs/verification/`.
 - **Phase 6 — macOS:** complete for the recorded native Intel runner. GitHub Actions `macos-26-intel` executed native lsof, launchd, Unified Logging, storage and process checks, plus a real kernel-PTY Opsis flow (Overview → Logs → Help → Processes → clean quit), clippy and release build. Named manual Terminal/iTerm2 and physical Greek-keyboard sessions are not claimed as separately exercised.
 - **Phase 7 — Windows:** complete for the modern Windows/ConPTY path. Native System/Process, IP Helper, SCM, Event Log, sacrificial-child control and a real `CreatePseudoConsole` end-to-end TUI flow pass locally. Windows OpenSSH is unavailable on the recorded host and is not claimed; legacy conhost is not claimed.
-- **Phase 8 — release:** complete for the automated v0.1.0 release record. The public `HellasDev/Opsis` repository builds with `--locked`; GitHub Actions run `51756446532` is green on Ubuntu, macOS Intel and Windows; release binaries and SHA-256 checksums are published with the v0.1.0 release. The remaining unrecorded manual sessions listed above are outside the automated claim.
+- **Phase 8 — release:** complete for the automated release record. The public `HellasDev/Opsis` repository builds with `--locked`; GitHub Actions native jobs are green on Ubuntu, macOS Intel and Windows. v0.1.0 and its checksums remain available, while v0.1.1 is the first release whose complete source snapshot includes the dual open-source license, community policies, privacy/code-signing statements and Windows product-version metadata. The remaining unrecorded manual sessions listed above are outside the automated claim.
 
 ### Open-source licensing and distribution readiness
 
 Opsis source is dual licensed under MIT OR Apache-2.0, with the complete texts in `LICENSE-MIT` and `LICENSE-APACHE`. Both are OSI-approved permissive options and do not constitute commercial dual-licensing. Contributions intentionally submitted for inclusion use the same dual license unless explicitly stated otherwise. Contribution, conduct, security, privacy, changelog, issue/PR and dependency-maintenance files are part of the public repository (ADR 0034).
 
-SignPath Foundation is the intended future free signing route for this individual-maintained open-source project. The public [code signing policy](docs/CODE_SIGNING_POLICY.md) records current unsigned status, planned SignPath provenance, privacy and committer/reviewer/approver roles. No SignPath certificate or signing workflow is claimed before an application is accepted. Windows executables now embed ProductName Opsis and consistent product/file version metadata for future signing restrictions.
+SignPath Foundation is the intended future free signing route for this individual-maintained open-source project. The public [code signing policy](docs/CODE_SIGNING_POLICY.md) records current unsigned status, planned SignPath provenance, privacy and committer/reviewer/approver roles. No SignPath certificate or signing workflow is claimed before an application is accepted. Windows executables now embed ProductName Opsis and consistent product/file version metadata (verified as `0.1.1`) for future signing restrictions. v0.1.1 is the first release built entirely under this licensed and governed source snapshot; v0.1.0 remains published unchanged for provenance.
 
 ---
 

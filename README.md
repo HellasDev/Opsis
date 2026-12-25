@@ -6,7 +6,7 @@
 
 Cross-platform terminal host inspection for developers and system administrators.
 
-> **Status: v0.1.0 released and verified on native Linux, macOS and Windows CI.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
+> **Status: v0.1.1 released under an open-source license and verified on native Linux, macOS and Windows CI.** Storage uses native mount tables and sockets use each platform's native/table adapter. Services use Windows SCM, Linux systemd and macOS launchd; Logs use Windows Event Log, Linux journald and bounded macOS Unified Logging.
 
 The source of truth for every design and implementation decision is [`serv-technical-plan-app-tui-menonoma-Opsis.md`](serv-technical-plan-app-tui-menonoma-Opsis.md). Read its three non-negotiable priorities first: deliberate engineering, cross-platform by design, and a designed user experience.
 
@@ -91,7 +91,7 @@ opsis --version
 
 Release artifacts are published on [GitHub Releases](https://github.com/HellasDev/Opsis/releases). The recorded clean-staging results and release validation are in [`docs/verification/2026-12-25-release-readiness.md`](docs/verification/2026-12-25-release-readiness.md).
 
-The v0.1.0 Windows executable is unsigned while Opsis prepares its future SignPath Foundation application. Windows can therefore show the normal SmartScreen unknown-publisher prompt on first download. The intended signing process, roles and provenance rules are documented in the [code signing policy](docs/CODE_SIGNING_POLICY.md).
+The v0.1.0 and v0.1.1 Windows executables are unsigned while Opsis prepares its future SignPath Foundation application. Windows can therefore show the normal SmartScreen unknown-publisher prompt on first download. The intended signing process, roles and provenance rules are documented in the [code signing policy](docs/CODE_SIGNING_POLICY.md).
 
 ## Configuration
 
@@ -189,7 +189,7 @@ The stress/latency audit in [`docs/verification/2026-12-25-fedora-stress-latency
 
 Fedora tmux 3.8 and GNU Screen 5.0.3 were exercised in a disposable rootless container; see [`docs/verification/2026-12-25-fedora-multiplexers.md`](docs/verification/2026-12-25-fedora-multiplexers.md). Windows now has a real `CreatePseudoConsole` integration test that launches `opsis.exe`, renders Overview, Logs with native Event Log rows, Help and Processes, then verifies clean exit; see [`docs/verification/2026-12-25-windows-conpty.md`](docs/verification/2026-12-25-windows-conpty.md).
 
-GitHub Actions run `51756446532` made the native matrix green: Ubuntu, `macos-26-intel` and Windows passed tests, clippy and release builds. The macOS job runs native lsof/launchd/log/storage/process checks and a real kernel-PTY TUI flow. Release assets are attached under [v0.1.0](https://github.com/HellasDev/Opsis/releases/tag/v0.1.0).
+GitHub Actions run `51756446532` made the native matrix green: Ubuntu, `macos-26-intel` and Windows passed tests, clippy and release builds. The macOS job runs native lsof/launchd/log/storage/process checks and a real kernel-PTY TUI flow. Release assets are attached under [v0.1.1](https://github.com/HellasDev/Opsis/releases/tag/v0.1.1).
 
 ## Contributing
 
