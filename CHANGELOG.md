@@ -6,6 +6,11 @@ All notable changes to Opsis are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+
+- Updated GitHub Actions checkout/upload-artifact and the direct Windows API
+  dependency through reviewed Dependabot changes.
+
 ## [0.1.1] - 2026-12-25
 
 ### Added
