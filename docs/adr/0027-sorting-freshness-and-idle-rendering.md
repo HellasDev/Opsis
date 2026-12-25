@@ -1,25 +1,39 @@
-# ADR 0027 — Sorting grid, freshness and idle rendering
+# ADR 0027: Sorting, freshness, and idle rendering
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-The first fully operational build still had Processes-only sorting, no header sort marker, no slow-request or stale-age display, continuous unchanged redraws, truncated Inspector facts, and restart confirmation that did not prove a restart transition. These were correctness and daily-use gaps in the source plan.
+The operational build still sorted only Processes, did not show sort direction,
+hid slow or stale data, repainted unchanged frames, truncated Inspector facts,
+and could confirm a service restart from a snapshot taken before the request.
+These were daily-use and correctness gaps.
 
 ## Decision
 
-Processes, Network interfaces/sockets, Services, Storage and Logs each own explicit sort state and expose only columns native to their current mode. The shared `s`/`F6` picker applies those choices, `S`/Shift+F6 reverses, and the active header carries Unicode or ASCII direction markers. Ties are deterministic; Process CPU sorts by memory descending and PID ascending after CPU. Logs sort native chronological time, severity or provider/message; non-chronological order pauses follow, and resuming follow restores native chronological tail.
+Processes, Network interfaces and sockets, Services, Storage, and Logs keep
+explicit sort state for columns in their current mode. `s`/`F6` chooses a field,
+`S`/`Shift+F6` reverses it, and the active header shows the direction. Ties use
+documented deterministic fields. Process CPU sorts by memory descending and then
+PID ascending. Non-chronological log order pauses follow; resuming restores the
+natural chronological tail.
 
-`DataState` records monotonic last-success receipt. Stale banners show last-good age and the current reason; Overview shows system sample age. Any demanded in-flight request over three seconds produces `{domain} slow request · Ns elapsed` without blocking or duplicating another request. Tick returns whether visible state changed; the interactive loop draws at startup/input/result/notice changes and idles without repainting unchanged frames.
+Each accepted source records monotonic success time. Stale state shows last-good
+age and the current reason. A requested source still in flight after three
+seconds shows a slow-request notice. Scheduling coalesces ticks while a request
+is outstanding. The event loop draws only when startup, input, a result, or a
+notice changes visible state.
 
-Process Inspector details render the complete bounded executable path and argv through wrapping, and Interface details render every reported address. Restart confirmation waits until a post-acceptance snapshot leaves Active and a later snapshot returns Active; seeing only the pre-restart Active value cannot confirm success. Log providers set `truncated` and presentation displays `[payload truncated]`.
-
-The source plan is corrected alongside code: current structured LogEntry, graceful termination provider method, ServiceControlProvider, measured button flow, mouse reporting, log UTC labels, bounded 4,096-character payloads and the honest no-Catching-up rule for newest-page adapters.
+Inspector details wrap complete bounded paths, arguments, and addresses. A
+restarted service is confirmed only after a post-request snapshot leaves its
+prior active state and a later snapshot returns to active. Missing that
+transition yields Unknown. Log providers mark truncated payloads and the UI
+shows the truncation.
 
 ## Consequences
 
-- Every visible sortable header explains its current order and every data tab has keyboard sort parity.
-- Operators can distinguish slow, stale, failed and current data without inferring from a bare status word.
-- Restart verification is conservative and may report Unknown rather than a false Confirmed when transition evidence was missed.
-- Idle SSH sessions avoid a ten-frames-per-second repaint load while input remains responsive.
+- Every sortable view shows its current order and direction.
+- Users can distinguish current, stale, slow, failed, and unsupported data.
+- Quiet sessions avoid repeated terminal output, and restart confirmation uses
+  evidence from after the request.

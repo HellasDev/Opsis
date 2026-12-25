@@ -1,22 +1,36 @@
-# ADR 0026 — Stable list viewports, tabs and measured button flow
+# ADR 0026: Stable viewports, tabs, and button flow
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-The first mouse implementation recomputed table viewports by centering on the selected index. Clicking a visible middle row therefore selected it and the next frame re-centered the list, moving that row away from the pointer before a double click. Overview Attention and Logs had the same source of instability.
-
-The tab strip inserted a two-cell selection glyph only into the active tab, shifting later labels whenever the active tab changed. Button rows also used fixed width thresholds, so strings could clip while hit-testing assumed different rows.
+Centering a table on every selected row caused a visible row to move after a
+click, before the second click could activate it. Attention and Logs had the same
+problem. The tab strip also inserted a selection prefix only into the active tab,
+moving later labels, while fixed button thresholds could clip text and disagree
+with hit-testing.
 
 ## Decision
 
-Each selectable list owns a persistent viewport start: Attention, Processes, Interfaces, Sockets, Services and Storage. Rendering and hit-testing call the same `list_start` calculation. Moving selection only shifts the start when the new selection lies outside the current window; selecting a visible row preserves the start. Scrollbar dragging sets the start directly. Keyboard navigation, identity restoration and resize reconcile the stored start against current rows and capacity.
+Attention, Processes, Interfaces, Sockets, Services, and Storage store a
+persistent viewport start. Rendering and hit-testing use the same calculation.
+Selection changes move the start only when the new row is outside the visible
+range. Selecting a visible row preserves the start. Scrollbar dragging sets it
+directly; keyboard navigation, identity restoration, and resize reconcile it
+against current rows and capacity.
 
-Logs retain an entry-position view start separately. A visible log click stores the effective start before selecting its raw entry; wrapped logs expand from that stored start and only move it when selection leaves the visible range.
+Logs keeps a separate entry-position start. A click stores the effective start
+before selecting the raw entry. Wrapped rows expand from that start and move it
+only when the selected row leaves the viewport.
 
-Tabs draw no moving prefix. Each label has stable width and selected state is expressed by semantic style. At compact width a one-cell gap fits all six tabs; wider terminals use two cells.
+Tabs use stable label widths and semantic selected styling. They do not insert or
+remove a moving marker. Button badges flow into rows according to measured key
+and label widths. Layout uses that same flow to reserve body space and resolve
+pointer targets. Processes remains compact until its full noncompact columns fit.
 
-Button badges are flowed into as many rows as their measured key+label widths require. `screen_areas` uses that measured flow to reserve the exact button height, and `button_command_at` reads the same layout. Processes also stays compact until its complete noncompact column/gutter minimum fits.
+## Consequences
 
-Render-to-buffer tests activate every tab and verify label x positions stay fixed. They click first/middle/last rendered process rows, redraw, and verify the same process remains under the same screen row at both 100×24 and 60×16.
+- A first click cannot move its row away before a second click.
+- Activating a tab does not shift neighboring tab targets.
+- Button text, reserved height, and clickable cells come from one measurement.

@@ -1,25 +1,40 @@
-# ADR 0020 — Bounded macOS Unified Logging polling
+# ADR 0020: Bounded macOS Unified Logging polling
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-Apple Unified Logging is a query database rather than a plain tail file. The macOS `log show --style ndjson` command is documented to emit one JSON object per event plus a trailing `finished` record. It has time-window options but no bounded line-count option or durable cursor comparable with Windows Event Record ID or journal `__CURSOR`.
+Unified Logging is a query system, not a tail file. `log show --style ndjson`
+returns one object per event plus a summary record. It supports time windows but
+has no line limit or durable cursor equivalent to a Windows Event Record ID or
+journald cursor.
 
 ## Decision
 
-The macOS adapter is explicitly `Partial` for read/follow. It invokes `/usr/bin/log` directly, with no shell, fixed C locale, no pager/color and `--style ndjson --info --timezone UTC`. Initial reads request `--last 30s`; follow polls `--last 10s` so a short overlap covers scheduler delay and in-flight writes. The provider limits execution to 8 seconds and captured output to 16 MiB, kills and reaps timed-out children, and surfaces overflow instead of returning a partial page.
+The macOS log adapter is Partial for read and follow. It runs `/usr/bin/log`
+directly with fixed locale, no pager or color, `--style ndjson --info`, UTC, and
+an explicit recent window. Two sources are available: all recent logs and recent
+kernel logs. Arbitrary predicates and debug records are outside v1.
 
-Two native-backed sources are offered: all recent unified logs and recent kernel logs using the documented `--process kernel` option. Arbitrary user predicates and debug records are excluded from v1 because they can greatly increase query cost or become argument-confusion surfaces.
+Initial queries request `--last 30s`; follow requests `--last 10s`, giving a
+short overlap for scheduling delay and in-flight writes. Execution is limited to
+8 seconds and captured output to 16 MiB. Timeout terminates and reaps the child;
+overflow returns an error rather than a partial page.
 
-NDJSON parsing ignores the documented trailing `finished` summary and maps `timestamp`, `messageType`, `subsystem`, `category`, `processImagePath`, process/thread IDs and `eventMessage`. The timestamp parser accepts ISO-8601 UTC/offset forms and microseconds. Fault maps to Critical, Error to Error, Debug to Verbose and Default/Info/Notice to Information.
-
-Because no durable native cursor exists, the opaque Opsis cursor is timestamp microseconds plus a stable FNV-1a fingerprint of process/thread identity, subsystem, category and bounded message. The provider remembers the newest 10,000 record IDs across polls. Follow results from the overlap window are retained only when unseen and at/after the cursor timestamp, so a newly written same-microsecond record is not lost while already returned entries are not duplicated. Results are sorted/deduplicated and the newest `max_lines` remain. A syntactically invalid cursor resets a fresh bounded tail and clears overlap memory. An empty overlap retains the prior cursor.
+The parser ignores the trailing summary and maps timestamp, message type,
+subsystem, category, process, thread, and event message into the shared entry.
+The opaque cursor is timestamp microseconds plus a stable FNV-1a fingerprint of
+process/thread identity, subsystem, category, and the bounded message. The
+provider remembers the newest 10,000 IDs across polls. Overlap results are kept
+only when unseen and at or after the cursor timestamp. Results are sorted,
+deduplicated, and limited by the requested count. An invalid cursor resets tail
+and overlap state.
 
 ## Consequences
 
-- macOS gets useful recent unified-log inspection without a long-lived log stream child or unbounded query.
-- Follow is honestly partial polling: a burst larger than the output/time bound returns an error, and events older than the advertised window are intentionally outside this source.
-- Native macOS CI verifies source discovery and either real bounded parsing or an honest permission/timeout/unavailable result; no claim is made that GitHub's runner always has a populated unified store.
-- Future streaming or archive browsing requires a new cancellation-capable adapter decision rather than silently changing these bounds.
+- macOS provides useful recent log inspection without a permanent stream child.
+- Follow is polling, with an advertised overlap window and explicit output/time
+  bounds. A burst above those bounds fails visibly.
+- Native CI checks the adapter without assuming GitHub's runner has a populated
+  unified log store.

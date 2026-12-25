@@ -1,25 +1,36 @@
-# ADR 0006 — Native mount tables for Storage
+# ADR 0006: Native mount tables for storage
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
 
-`sysinfo::Disks` omits many mounted filesystems, notably Linux CIFS/SMB, NFS and SSHFS/FUSE, macOS network/FUSE mounts, and Windows mapped network or WinFsp drives. An administrator needs those mounts in Capacity mode, not only physical disks.
+Administrators need network and virtual mounts, not only physical disks. The
+initial `sysinfo::Disks` adapter omitted common SMB/CIFS, NFS, SSHFS, FUSE, and
+mapped network filesystems.
 
 ## Decision
 
-Replace the shared production Storage provider with three native adapters behind the same trait:
+Each platform has a native storage adapter behind the same provider trait:
 
-- Linux reads `/proc/self/mountinfo`, decodes escaped mount paths, classifies local/remote/pseudo mounts and uses `statvfs` for total/free/available/used/read-only data.
-- macOS reads the `getfsstat` mount table and uses its filesystem type/source/flags/counters, including SMB, NFS, AFP, WebDAV and FUSE/SSHFS-style mounts.
-- Windows enumerates logical drives, drive type, DOS device mapping, volume/fs type, capacity and free/available bytes through Win32 APIs. Mapped network drives and WinFsp/Dokan/SSHFS-style drive mappings are classified Remote; SUBST/RAM disks are Pseudo.
+- Linux reads `/proc/self/mountinfo`, decodes escaped paths, classifies Local,
+  Remote, and Pseudo mounts, and obtains capacity and read-only state through
+  `statvfs`.
+- macOS reads `getfsstat` and uses its filesystem type, source, flags, and
+  counters, including network and FUSE mounts.
+- Windows enumerates drives, device mappings, volume and filesystem types, and
+  capacity. Mapped network drives and comparable network filesystems are Remote;
+  SUBST and RAM drives are Pseudo.
 
-Capacity mode includes non-pseudo mounts with capacity, including remote mounts. All mounts includes pseudo/virtual and entries whose capacity query failed. Free and available remain distinct.
+Capacity includes local and remote filesystems with capacity. All mounts also
+includes pseudo and entries without usable capacity. Free and available remain
+separate.
 
 ## Consequences
 
-- SMB/CIFS, SSHFS/FUSE, NFS and mapped drives are visible where the OS exposes them as mounts or drive letters.
-- Linux/macOS mount parsing is fixture-tested and compiled cross-target; runtime parity is confirmed by the native CI matrix before claim.
-- Windows enumerates drive-letter mappings. Arbitrary disconnected UNC connections and mounts not represented as drive letters require separate WNet/mount-provider work and remain outside this adapter.
-
+- SMB/CIFS, SSHFS/FUSE, NFS, and mapped drives appear when the OS exposes them as
+  mounts or drive mappings.
+- Parsing has fixture tests, and native CI confirms runtime behavior before a
+  platform claim.
+- Disconnected UNC connections and provider mounts without a drive letter need a
+  separate WNet or mount-provider adapter.

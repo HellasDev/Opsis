@@ -1,22 +1,33 @@
-# ADR 0023 — Graceful Unix termination before forced kill
+# ADR 0023: Graceful Unix process termination
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-Forceful termination discards the process immediately and offers no cleanup. Unix exposes SIGTERM as the conventional cooperative termination request. Windows TerminateProcess has no graceful counterpart. These actions must remain distinct and truthful.
+Forceful termination ends a process immediately and offers no cleanup. Unix
+provides SIGTERM as a cooperative termination request. Windows
+`TerminateProcess` has no equivalent graceful signal in this contract.
 
 ## Decision
 
-`ProcessControlCapabilities` gains `terminate`, separate from `kill`. `ProcessControlOutcome::TerminateSignalSent` reports signal acceptance only; it never claims that the process exited. Unix `NativeProcessControlProvider` sends SIGTERM after the same self-termination refusal and PID plus start-time revalidation used by force kill. ESRCH maps NotFound and EPERM maps PermissionDenied. On Windows `terminate` is Unavailable and the provider returns a capability error without sending TerminateProcess.
+Add a `terminate` control capability separate from `kill`. On Unix it sends
+SIGTERM after the same self-termination refusal and PID plus start-time check
+as forceful termination. ESRCH maps to NotFound and EPERM to PermissionDenied.
+Windows reports the capability unavailable and does not substitute its forceful
+API.
 
-The live Process Inspector orders actions by increasing severity: Terminate gracefully when supported, Kill when supported, then Refresh. Selecting graceful termination opens a separate confirmation explaining cleanup, possible ignored requests, and the need for a later explicit force kill. Enter/y submits; Esc/n cancels. The direct Processes `c` shortcut remains the explicit forceful path.
+The Process Inspector orders actions by severity: Terminate gracefully when
+available, Kill when available, then Refresh. Graceful confirmation explains
+that the process can clean up or ignore the request and that forceful
+termination is a separate later action. The direct `c` shortcut remains the
+forceful path. The worker reports that the signal was sent.
 
-The control worker has a distinct TerminateProcess command/event. One process-control action may be in flight; the UI reports signal delivery/progress and refreshes Processes, where disappearance verifies a successful graceful exit. There is no automatic escalation to SIGKILL because an ignored SIGTERM needs the user's explicit force decision.
+No automatic escalation occurs. A later process snapshot determines whether the
+process exited; an ignored request requires a new user choice.
 
 ## Consequences
 
-- Unix users can choose cooperative cleanup while retaining an explicit forceful fallback.
-- Windows and Unix share one honest capability model instead of emulating signal semantics.
-- Sacrificial-child native tests cover SIGTERM on Unix; production or unrelated processes are never used.
+- Unix users can request cleanup while retaining an explicit forceful fallback.
+- Windows and Unix share one capability model without emulated signals.
+- Only sacrificial children are used in native termination tests.

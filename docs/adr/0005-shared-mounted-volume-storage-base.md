@@ -1,21 +1,29 @@
-# ADR 0005 — Shared mounted-volume storage before exhaustive mount tables
+# ADR 0005: Initial shared storage adapter
 
-- **Status:** superseded by ADR 0006 for mount coverage; sysinfo Disks is no longer the production adapter
+- **Status:** Superseded by ADR 0006; removed from production
 - **Date:** 2026-12-24
 
 ## Context
 
-The Storage page was planned around mounted filesystems. `sysinfo::Disks` provides mounted local disks/volumes, filesystem type, mount point, total and available space and read-only state across Windows, Linux and macOS, but does not enumerate every pseudo or remote mount as a filesystem table would.
+Storage began with mounted volumes. `sysinfo::Disks` provided local capacity,
+filesystem type, mount point, and read-only state on all three targets. It could
+not enumerate every pseudo or remote mount, and it did not distinguish free space
+from space available to the caller.
 
 ## Decision
 
-Implement `NativeStorageProvider` inside `platform/native.rs` on `sysinfo::Disks` for all targets. Report `storage.filesystems` as Partial. Total and available come from the native call; used is `total - available`; free space remains unavailable because sysinfo does not expose the free-versus-available distinction. All sysinfo entries map to Local.
+The initial `NativeStorageProvider` used `sysinfo::Disks`. It reported storage
+as Partial, used `total - available` for used space, and left free space unknown.
+All entries were classified as local. Pseudo and remote mounts remained native
+work.
 
-The table and Enter details show the values with honest unknown markers. Overview pressure shows the tightest reported usage; Attention reports a filesystem as full only when used reaches total. Pseudo and remote mount coverage remains native per-OS work.
+ADR 0006 replaced this adapter. This record explains the original measurements
+and why the shared disk list was insufficient.
 
 ## Consequences
 
-- Storage capacity and read-only state become inspectable on all three targets with one tested adapter.
-- Reserved-block accounting means used follows total minus available; unknown free is never invented.
-- Exhaustive mount tables remain necessary before claiming full Storage parity with every OS mount namespace.
-
+- The first version could display capacity and read-only state on every target.
+- It did not claim coverage of SMB, NFS, SSHFS, FUSE, pseudo, or mapped network
+  mounts.
+- Free and available remained distinct in the domain model, even when one was
+  unavailable.

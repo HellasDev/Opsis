@@ -1,23 +1,27 @@
-# ADR 0008 — Interfaces-first Network mode
+# ADR 0008: Interfaces-first Network mode
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
 
-ADR 0003 temporarily opened Network on Interfaces only until socket tables existed, then planned to restore Listening/bound as the default. The project owner prefers Interfaces as the permanent first view, followed by Listening/bound and then All sockets.
+ADR 0003 opened on Interfaces only while socket adapters were missing. It
+expected a later return to Listening/bound as the first view. Review of the
+completed Network flow showed that interfaces are the better consistent entry
+point on every platform: they establish host identity and connectivity before
+the user narrows the view to sockets.
 
 ## Decision
 
-Network always starts in Interfaces, including on platforms with full socket support. `m`/`F2` cycles:
+Network always opens on Interfaces. `m` and `F2` cycle in this order:
 
 `Interfaces -> Listening/bound -> All sockets -> Interfaces`
 
-Capabilities no longer change the selected mode automatically and the mode choice is never overwritten by a collector event.
+Capability changes never choose a different mode or overwrite the user's choice.
 
 ## Consequences
 
-- The landing view shows addresses, state and traffic immediately.
-- Listening sockets are one keypress away; All sockets are two keypresses away.
-- Shared-first and native socket decisions in ADR 0003/0004/0007 remain unchanged.
-
+- Every platform presents addresses and link state first.
+- Listening sockets are one keypress away; all sockets are two away.
+- The shared interfaces and native socket decisions in ADRs 0003, 0004, and 0007
+  remain separate.

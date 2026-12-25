@@ -1,29 +1,33 @@
-# ADR 0016 — Isolate background selection and stop inventing SCM failures
+# ADR 0016: Isolated selection and SCM stopped-state classification
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-Overview reuses `AppState.selected` as the Attention row index. Collector events for Processes, Network, Services and Storage also used that single index to restore domain selection. They interpreted an Overview index as a domain row and wrote the resulting index back, so a background refresh moved the highlighted Attention item without user input.
+Overview and data views shared one selected index. Background snapshots for a
+different view restored that domain's row identity through the shared index and
+could move the highlighted Attention item without user input.
 
-Separately, Windows SCM `SERVICE_STATUS_PROCESS` can retain a nonzero `dwWin32ExitCode` after a service is stopped. The value does not establish whether the stop was intentional, administrative, or caused by a current failure. Treating every nonzero stopped exit code as `Failed` produced 139 synthetic service failures out of 291 services on the development host and crowded every real warning out of Overview.
+Windows SCM also retains a nonzero `dwWin32ExitCode` after some services stop.
+That value does not prove that the stop was a failure. Treating every retained
+code as `Failed` produced 139 reported failures among 291 services on the test
+host and displaced genuine warnings from Overview.
 
 ## Decision
 
-Selection restoration is scoped to the view that owns the index:
+Restore row identity only in the view that owns the selection: Processes,
+Network Interfaces, Services, or Storage. Collector results still replace the
+stored snapshot and capabilities while another view is active, but they do not
+write the active view's selection.
 
-- Process identity restoration runs only when Processes is active.
-- Interface restoration runs only when Network is in Interfaces mode.
-- Service identity restoration runs only when Services is active.
-- Storage identity restoration runs only when Storage is active.
-- Collector events still replace the underlying snapshot and its capabilities while another tab is active; they do not write the active tab's selection.
-
-Windows SCM current state is mapped directly. `SERVICE_STOPPED` is `Inactive`; a nonzero retained exit code is shown as `stopped · last exit N` in state detail. It is not promoted to `Failed`. A platform adapter may report `Failed` only from an authoritative native current-state signal. Detecting an actual service crash requires correlated systemd/SCM/launchd state or a confirmed service event, which is a separate contract.
+Map `SERVICE_STOPPED` to Inactive. Preserve a retained exit code in detail as
+`stopped · last exit N`. Report Failed only when the native manager exposes an
+authoritative current failure. Detecting a past crash needs correlated state or
+an event contract and remains separate work.
 
 ## Consequences
 
-- Background refreshes cannot drag the Overview Attention selection or a domain list's selection from another active view.
-- Inactive Windows services remain visible and searchable in Services without flooding Attention as false errors.
-- Windows Attention contains down interfaces, zombie processes, full filesystems, stale or partial collectors, Logs issues, and other concrete observed states. Failed Windows services will appear only after a later adapter gains an authoritative signal.
-- `Failed` remains part of the OS-neutral service model for managers that can actually report it.
+- Background refreshes cannot move Overview Attention or another active list.
+- Stopped Windows services remain searchable without creating false failures.
+- `Failed` remains available for managers and events that can establish it.

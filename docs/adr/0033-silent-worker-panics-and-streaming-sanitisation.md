@@ -1,27 +1,44 @@
-# ADR 0033 — Silent collector panics and streaming presentation sanitisation
+# ADR 0033: Worker panics and streaming text sanitization
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **Related:** ADR 0027, ADR 0032
 
 ## Context
 
-The Phase 5 stress pass audited two failure paths that ordinary happy-path tests did not exercise.
+Two failure paths needed stronger handling. Rust runs the process panic hook
+before `catch_unwind`, so a collector's default panic trace could be written over
+the alternate-screen TUI before the worker reported its source error.
 
-The collector worker wraps provider execution in `catch_unwind`, but Rust invokes the process panic hook before unwinding to that catch. The default hook writes the panic message and backtrace to stderr. While the alternate screen owns the terminal, that emits untrusted-looking diagnostics over the TUI before the application can convert the panic into a source error.
-
-The presentation sanitiser was safe for small values, but it first collected all input into `Vec<char>` and only then applied the display-cell limit. A large command line or log record could therefore force memory proportional to the full hostile input before 80 visible cells were kept. It also did not recognise eight-bit C1 CSI/OSC/DCS controls or all ST-terminated ECMA-48 control strings.
+The presentation sanitizer also collected all input into `Vec<char>` before
+applying the terminal-cell limit. A large command line or log record could
+allocate memory for the entire input before displaying a small width. It did not
+handle all eight-bit C1 controls or control strings terminated by ST.
 
 ## Decision
 
-`CollectorRuntime::start` installs one chained panic hook through `Once`. Collector worker threads set a thread-local marker before provider execution. The chained hook sees that marker and suppresses only the default panic trace for those threads; `catch_unwind` still receives the payload and the worker sends `CollectorEvent::Panicked`. Main-thread and UI-thread panics have no marker, so Ratatui's outer hook still restores the terminal and the prior diagnostic hook still runs. A caught worker panic leaves the command loop alive; with known capabilities a later scheduled sample can reuse it.
+`CollectorRuntime::start` installs one chained panic hook through `Once`.
+Collector threads set a thread-local marker around provider execution. The hook
+suppresses only the previous default trace for marked worker threads and lets
+`catch_unwind` send `CollectorEvent::Panicked`. Main and UI thread panics still
+run the Ratatui restoration hook and earlier diagnostics. A caught worker panic
+does not stop its command loop; with known capabilities, a later due tick can
+reuse the worker.
 
-`sanitize_for_cell` consumes a `Peekable<Chars>` directly into a string bounded by the requested cell width. It discards ESC/CSI and ESC-introduced OSC, DCS, SOS, PM and APC strings; also handles C1 CSI and C1 control-string introducers; recognises BEL, ESC-backslash and C1 ST terminators; replaces C0/C1 controls and Unicode bidi overrides; and emits the profile ellipsis only after removing enough trailing cells. The input itself is never copied into a full-size temporary allocation. Oversized input still costs a scan no larger than needed to fill the visible bound, unless an unterminated control string must be searched for its terminator.
+The cell sanitizer consumes a peekable character stream into an output bounded
+by the requested display width. It removes ESC/CSI and ESC-introduced OSC, DCS,
+SOS, PM, and APC strings; handles their C1 forms and BEL, ESC-backslash, or C1
+ST terminators; replaces remaining C0/C1 controls and bidirectional overrides;
+and appends the profile ellipsis only after enough trailing cells are removed.
+It does not create a full-size copy of the input.
 
 ## Consequences
 
-- A provider panic becomes a persistent source error without corrupting the active screen; missing initial capabilities remain honestly non-retrying until learned.
-- Full input size does not determine presentation memory; a megabyte string yields at most the requested cell-width result.
-- Common terminal control strings and directional spoofing cannot reach Ratatui cells.
-- The hook is process-global and installed once because Rust exposes no per-thread hook setter. Its behaviour is constrained by the thread-local marker and otherwise delegates to the previous hook.
-- The streaming scan still has to locate terminators in pathological unterminated control strings; provider/storage bounds remain the first line of defence for that input-size case.
+- A provider panic appears as a source error without corrupting the TUI.
+- Presentation memory depends on the output width, not the full hostile input
+  size.
+- Terminal control strings and text-direction overrides cannot reach rendered
+  cells.
+- An unterminated control string may still require scanning input to determine
+  whether a terminator exists. Provider and storage limits remain the first
+  defense for that case.

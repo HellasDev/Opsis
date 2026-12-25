@@ -1,21 +1,30 @@
-# ADR 0011 — Opsis is an operational host console
+# ADR 0011: Opsis as an operational console
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
 
-The original v1 was observational/read-only apart from confirmed process kill. Owner feedback: diagnosis without action is not enough for developers or sysadmins. They need to resolve the common failures they just found without leaving the console.
+The first scope was observational apart from confirmed process termination.
+Inspecting a failed service or process is often the start of resolving a problem.
+Developers and administrators need a small set of safe actions in the same tool
+that found the target.
 
 ## Decision
 
-Position Opsis as an operational console: observe, understand, act safely, verify. V1 adds guarded service start/stop/restart and graceful/force process termination. Read providers remain read-only; separate control capabilities/providers own mutations. Every action has immutable target identity, contextual action menu, confirmation preview, separate control worker, OS policy enforcement, bounded observation deadline and snapshot-confirmed outcome per section 4.10.
+Opsis combines observation, explanation, guarded action, and verification.
+Version 1 adds graceful and forceful process termination and service start, stop,
+and restart. Read providers stay read-only. Separate control providers perform
+mutations with immutable target identity, a contextual menu, a confirmation
+preview, a bounded outcome check, and enforcement by the OS or service manager.
 
-Arbitrary shell execution, configuration editing, firewall/network reconfiguration and fleet actions remain out of scope.
+Arbitrary shell execution, configuration editing, network or firewall changes,
+and fleet actions remain outside scope.
 
 ## Consequences
 
-- Product usefulness is judged by resolving common developer/sysadmin tasks, not only displaying data.
-- Safety comes from separate control boundaries and explicit confirmation, not from forbidding all actions.
-- Services/Processes UI and phases must include action flows, outcome states and disposable-fixture tests.
-
+- The product is measured by whether it helps complete common developer and
+  administrator tasks.
+- Safety comes from target validation, separate control boundaries, and explicit
+  confirmation.
+- Process and service views need complete action, outcome, and failure states.

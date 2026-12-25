@@ -1,27 +1,41 @@
-# ADR 0014 — Log investigation and truthful list scrollbars
+# ADR 0014: Log investigation and list scrollbars
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-25
 
 ## Context
 
-A readable but non-selectable log stream leaves an operator unable to inspect one failure or narrow the view to its source. Pausing by changing to a relative end offset also lets an already in-flight page move what the reader sees. Separately, long lists kept selection visible but gave no proportional overview of position, and source labels with access restrictions were only explained after selection.
+A readable log stream is insufficient if a failure cannot be selected, expanded,
+or used to narrow the view. Pausing by storing a relative offset can also let an
+in-flight page move the rows being read. Long lists need a visible position
+indicator, and restricted sources need an explanation before selection.
 
 ## Decision
 
-`LogEntry` carries structured severity, provider, event ID, native record ID and the bounded message payload. The table shows a word-form level column and applies semantic severity style as reinforcement. Processors preserve message text as untrusted display data. Windows maps its native level, provider, Event ID and Event Record ID into these fields.
+Each log entry carries structured severity, provider, event ID, native record ID,
+and bounded message. Follow mode selects the newest entry. Moving into history
+freezes an exclusive end position in the retained list. New pages may arrive,
+and old entries may leave the 2,000-entry ring, but appended entries cannot move
+the paused viewport. Selection shifts only for entries removed before it.
 
-Logs selection is an index into the retained source entries. Follow mode selects the newest entry. Moving away freezes an exclusive viewport end at the current retained length. New pages may still arrive from an in-flight request, and bounded retention may drop the oldest rows, but appended rows are outside the frozen window. Selection shifts only by rows dropped from the ring. `f` resumes and returns to the newest visible entry; `End` reveals and selects the retained tail without enabling follow.
+`Enter` opens a scrollable entry Inspector with source, timestamp, level,
+provider, event ID, record ID, and full bounded payload. Its menu can filter by
+provider or event ID when those fields exist. It does not infer a process or
+service from message text.
 
-`Enter` opens the selected entry as a scrollable details overlay containing source, UTC timestamp, level, provider, event ID, native record ID and the full bounded payload. `a` opens a contextual menu containing only investigation actions that the structured data can justify: open details, filter by provider, and filter by event ID. Choosing a filter pauses at the current retained tail and selects the newest matching row. Opsis does not infer a process or service target from log prose.
+A denied source is marked `restricted` in shared state and in the source picker.
+The view explains the permission boundary and keeps other sources available.
+Opsis never elevates or asks for credentials.
 
-A permission failure on one channel marks that source as `restricted` in shared state. The main pane states that the current account cannot read it and that Opsis will not elevate or request credentials. The picker shows the marker beside the full wrapped native label and keeps other sources available.
-
-All overflowing tabular views render a proportional vertical scrollbar in reserved right padding, with its track aligned to body rows. Its position is the first visible row and its viewport extent is the body capacity. The thumb follows selection and viewport movement. Lists that fit show no scrollbar. Logs calculate position and extent in visual rows when wrapping is enabled. The source picker calculates wrapped label height explicitly so a selected long label remains visible; the go-to overlay subsets its list around the selection and shows the same bar.
+Every overflowing selectable list uses one proportional scrollbar in reserved
+right padding. Position is the first visible row; extent is the visible body
+size. Logs and wrapped picker labels calculate position in visual rows. Lists
+that fit draw no bar. The scrollbar reflects selection and viewport movement and
+does not alter keyboard navigation or table width.
 
 ## Consequences
 
-- Operators can isolate one entry, read its complete bounded details and pivot to provider or event ID without leaving Opsis.
-- Log actions remain diagnosis and navigation. Mutating actions require an explicit service/process domain target and its own confirmation contract.
-- Scrollbars verify position rather than replacing keyboard selection or changing the table content width.
-- No access prompt or elevation flow is added; native account policy remains authoritative.
+- Operators can inspect one record and narrow the log by structured fields.
+- Incoming entries do not pull a paused reader into newer output.
+- Log actions remain diagnosis and navigation; mutations require an explicit
+  process or service target.

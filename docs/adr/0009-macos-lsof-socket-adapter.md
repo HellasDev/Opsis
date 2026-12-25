@@ -1,21 +1,31 @@
-# ADR 0009 — macOS socket adapter through system lsof
+# ADR 0009: macOS sockets through lsof
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
 
-macOS does not expose Linux-style `/proc/net` tables or the Windows IP Helper owner tables. Its kernel socket PCB APIs are private/version-sensitive. The system `/usr/sbin/lsof` maps TCP/UDP endpoints, states and owning PIDs in a stable machine-readable field mode and is present on macOS.
+macOS does not expose Linux-style procfs socket tables or Windows IP Helper
+owner tables. Kernel socket interfaces are private or version-dependent. The
+system `/usr/sbin/lsof` provides numeric TCP and UDP endpoints, states, and PIDs
+in a machine-readable mode.
 
 ## Decision
 
-Implement `MacNetworkProvider` inside `platform/macos/network.rs`, wrapping shared interface data. Invoke `/usr/sbin/lsof` directly with `-nP -iTCP -iUDP -FpcPnT`, without a shell. Bound captured output to 8 MiB and terminate the child after a 5 second deadline. Parse protocol, numeric local/remote endpoints, TCP state and PID/command records into the common socket model.
+`MacNetworkProvider` wraps shared interface data and runs
+`/usr/sbin/lsof -nP -iTCP -iUDP -FpcPnT` directly without a shell. It limits
+output to 8 MiB and execution to 5 seconds, terminating and reaping the child on
+timeout. The parser produces the shared protocol, endpoint, state, and process
+fields.
 
-Socket support is Supported; ownership is Partial because lsof can omit process identities without sufficient permission. IPv6 scopes resolve `%interface` to a numeric scope id when possible. UDP records without a remote endpoint map to Bound; connected records use explicit connected state.
+Socket support is Supported and ownership is Partial. IPv6 scopes resolve to a
+numeric ID when possible. UDP with no remote endpoint maps to Bound; connected
+UDP keeps its connected state.
 
 ## Consequences
 
-- macOS now has the same socket domain contract as Windows and Linux without private kernel structures.
-- Fixtures cover state/endpoint/owner parsing and a macOS-native CI test runs the real system command.
-- If `/usr/sbin/lsof` is missing, times out or exceeds output bounds, the source reports an explicit error instead of pretending there are no sockets.
-
+- macOS uses a public system tool instead of private kernel structures.
+- Fixture tests cover endpoints, states, and ownership; native CI runs the real
+  command.
+- A missing, slow, or excessive `lsof` result is an explicit error, not an empty
+  socket list.

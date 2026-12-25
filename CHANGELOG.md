@@ -1,41 +1,48 @@
 # Changelog
 
-All notable changes to Opsis are documented here. The project follows
-[Semantic Versioning](https://semver.org/) and the format of
+All notable changes to Opsis are documented here. Releases follow
+[Semantic Versioning](https://semver.org/), and entries use the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Opsis branding in the README and native launcher icons for Windows, Linux,
+  and macOS.
+- Installation scripts for the Linux desktop entry and macOS application bundle.
+- A Buy Me a Coffee support section and QR code in the README.
+
 ### Changed
 
-- Updated GitHub Actions checkout/upload-artifact and the direct Windows API
-  dependency through reviewed Dependabot changes.
+- Updated GitHub Actions checkout and artifact-upload actions and the direct
+  Windows API dependency through Dependabot changes.
 
 ## [0.1.1] - 2026-12-25
 
 ### Added
 
-- Dual MIT OR Apache-2.0 licensing and open-source contribution terms.
-- Community governance, security reporting, privacy and code-signing policies.
-- Issue, pull-request and dependency-maintenance repository templates.
-- Windows product and version resource metadata for release provenance.
+- MIT OR Apache-2.0 licensing and contribution terms.
+- Community, security, privacy, and code-signing policies.
+- Issue, pull-request, and dependency-maintenance templates.
+- Windows product and version metadata for release provenance.
 
 ### Fixed
 
-- Stabilized the worker-panic isolation test so it waits independently for the
-  Process collector result on slower CI runners.
+- Made the worker-panic isolation test wait independently for the Process
+  collector on slower CI runners.
 
 ## [0.1.0] - 2026-12-25
 
 ### Added
 
-- Native Linux, macOS and Windows host inspection with six live TUI views.
-- Live Inspectors with contextual guarded process and service actions.
-- Native sockets/interfaces, services, mounted storage and log providers.
-- Sorting, filtering, follow/pause/wrap, responsive Help and full mouse input.
-- Unicode and complete ASCII presentation with bounded hostile-text cleaning.
-- Linux, macOS and Windows native CI, PTY/ConPTY smoke tests and release builds.
-- Linux Fedora PTY, tmux/Screen, resource, stress and latency verification.
+- Live Linux, macOS, and Windows host inspection in six TUI views.
+- Live Inspectors with guarded process and service actions.
+- Native interfaces, sockets, services, mounted storage, and logs.
+- Sorting, filtering, log follow and wrapping, responsive Help, and mouse input.
+- Unicode and complete ASCII layouts with bounded text sanitization.
+- Native CI, PTY and ConPTY tests, and release builds.
+- Fedora tests covering PTYs, tmux, GNU Screen, resources, stress, and latency.
 
 [0.1.0]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.0
 [0.1.1]: https://github.com/HellasDev/Opsis/releases/tag/v0.1.1

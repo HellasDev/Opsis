@@ -1,22 +1,39 @@
-# ADR 0021 — Linux systemd service enumeration and guarded lifecycle requests
+# ADR 0021: Linux services through systemd
 
-- **Status:** accepted
+- **Status:** Accepted; user-manager scope and links added by ADR 0028/0029
 - **Date:** 2026-12-25
 
 ## Context
 
-Windows Services already use the native SCM. Linux needs equivalent service visibility and lifecycle requests without invoking a shell, prompting for authentication or hanging on a manager that is absent in containers.
+Linux needs service visibility and basic lifecycle actions without shell
+interpolation, credential prompts, or a hang when systemd is absent in a
+container.
 
 ## Decision
 
-`LinuxServiceProvider` resolves `systemctl` only from trusted absolute paths and runs `list-units --type=service --all` with `--no-pager --no-legend --plain`. Locale is fixed to C. The parser accepts the documented UNIT/LOAD/ACTIVE/SUB/DESCRIPTION columns, including descriptions with spaces, and maps systemd active states directly: failed to Failed, active/reloading/refreshing to Active, activating/deactivating and inactive/maintenance to their canonical meanings. Display name is the native unit; state detail retains sub/active/load values. Unit names receive a `journal:unit:<unit>` log link, matching the journald source namespace.
+`LinuxServiceProvider` resolves `systemctl` from trusted absolute paths and runs
+`list-units --type=service --all` with non-interactive, non-paged, plain output.
+Locale is C. The parser accepts unit, load, active, sub-state, and description
+columns, including descriptions with spaces. Native systemd states map to the
+shared model; active, sub-state, and load details stay in state detail. Unit names
+receive the scoped journal source ID described in ADR 0029.
 
-`LinuxServiceControlProvider` accepts only System scope and validates a bounded native unit name. It runs `systemctl --no-ask-password --no-block start|stop|restart <unit>` directly. `--no-ask-password` disables terminal password and authentication prompts; `--no-block` returns the accepted job without waiting. The provider returns Requested; the application refreshes Services and confirms the expected state or reports timeout/failure. Missing unit errors map NotFound, privilege/policy errors remain PermissionDenied, and no mutation is automatically retried.
+`LinuxServiceControlProvider` accepts a bounded native unit and a known manager
+scope. It runs `systemctl --no-ask-password --no-block start|stop|restart <unit>`
+directly. The provider reports acceptance; the application refreshes and checks
+for the expected state or reports failure or timeout. Missing units map to
+NotFound and policy or privilege errors remain PermissionDenied. Mutations are
+not retried.
 
-Both operations share the Unix direct-command runner: isolated stdin, separate drained stdout/stderr readers, 5 second deadline, kill/reap on timeout, 4 MiB stdout ceiling and bounded diagnostics.
+The shared Unix command runner isolates stdin, drains stdout and stderr, enforces
+a 5-second deadline, kills and reaps a timed-out child, caps stdout at 4 MiB, and
+bounds diagnostics.
 
 ## Consequences
 
-- Linux gets selectable services and guarded Start/Stop/Restart with the same confirmation and post-action verification as Windows.
-- systemd absence or policy failure is visible and never bypassed with sudo, pkexec or shell interpolation.
-- Native tests may enumerate services; destructive tests remain fake-only unless a disposable test unit is created by CI explicitly.
+- Linux has selectable services and guarded lifecycle actions through the same
+  flow as Windows.
+- Missing systemd or denied policy is visible and never bypassed with sudo,
+  `pkexec`, or a shell.
+- Tests may enumerate services; destructive tests require a disposable unit
+  owned by the test.

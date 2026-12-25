@@ -1,21 +1,30 @@
-# ADR 0012 — Guarded Windows service lifecycle actions
+# ADR 0012: Guarded Windows service actions
 
-- **Status:** accepted
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
 
-Windows service enumeration diagnoses failures but cannot resolve them. V1 operational scope includes Start, Stop and Restart for explicit System-scope targets.
+Service enumeration identifies stopped or active services but does not let the
+user start, stop, or restart them. Start, stop, and restart are the service
+actions required by version 1.
 
 ## Decision
 
-Add a separate `ServiceControlProvider` and dedicated collector worker. Windows uses the native SCM with least access for each action: SERVICE_START, SERVICE_STOP and SERVICE_QUERY_STATUS. Restart confirms STOPPED before calling StartServiceW. Errors map Access Denied to permission failure, missing service to NotFound, and native policy remains authoritative.
+Add a separate `ServiceControlProvider` and worker. Windows requests only the
+SCM access needed for the operation. Restart waits for `STOPPED` before calling
+`StartServiceW`. Native errors map to shared permission, missing-target, and
+other domain errors; Windows policy remains authoritative.
 
-Services `a` opens only actions valid for the current snapshot state (Active: Restart/Stop; Inactive or Failed: Start; transitional/unknown states: none). The next overlay previews target/native name/scope/state/consequence; Enter/y submits, Esc/n cancels. The worker returns only Requested. The application accepts confirmation only from a service snapshot captured after request acceptance, then reports Confirmed/Failed or Unknown outcome after its bounded deadline.
+The Service Inspector offers Restart and Stop for an active service, Start for
+an inactive or failed service, and no mutation for transitional or unknown
+states. The confirmation names the service, scope, current state, and action.
+The worker reports acceptance. The application waits for a service snapshot
+captured after that acceptance before reporting Confirmed, Failed, or Unknown.
 
 ## Consequences
 
-- Windows developers/sysadmins can resolve common service failures without leaving Opsis.
-- No automatic retry and no self-elevation; denied policy/access is visible.
-- Linux systemd and macOS launchd control remain separate native slices. Real mutation tests must use disposable test services owned by CI.
-
+- Windows users can act on a selected service without leaving Opsis.
+- There is no automatic retry or elevation. Denied access is visible.
+- Real mutation tests must use test services. Linux and macOS need separate
+  native control adapters.

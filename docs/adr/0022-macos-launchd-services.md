@@ -1,22 +1,34 @@
-# ADR 0022 — macOS launchd current-user services
+# ADR 0022: macOS launchd services
 
-- **Status:** accepted
+- **Status:** Accepted; scope selection updated by ADR 0028
 - **Date:** 2026-12-25
 
 ## Context
 
-launchd is a per-domain manager, not a global service database like systemd. `launchctl list` exposes PID, last exit status and labels in the caller's bootstrap namespace. A nonzero last exit status is historical evidence and does not prove that a stopped job is currently failed. The system domain and full GUI/user domain enumeration have different privilege and session rules.
+launchd manages jobs in separate domains. `launchctl list` shows PID, last exit
+status, and label in the caller's namespace. A nonzero last status is history,
+not proof that a stopped job is currently failing. System jobs and user jobs
+also have different privilege and session requirements.
 
 ## Decision
 
-The first native macOS adapter covers the current user domain. It runs `/bin/launchctl list` directly, parses the documented PID/Status/Label columns, and sorts by label. A numeric PID maps to Active with `running · PID N`. A dash PID maps to Inactive; nonzero Status is retained only as `not running · last exit N`, following ADR 0016's no-synthetic-failure rule. IDs use User scope.
+The macOS adapter runs `/bin/launchctl list` directly, parses PID, status, and
+label, and sorts by label. A numeric PID maps to Active with its PID in detail.
+A dash PID maps to Inactive; nonzero status remains `not running · last exit N`.
 
-Start and Stop call the documented `launchctl start|stop <label>` subcommands in the current namespace. Restart calls `launchctl kickstart -k gui/<uid>/<label>`; this targets the current GUI login domain and reports an honest NotFound/Unavailable error when a non-GUI SSH context has no such domain. Labels are bounded, reject leading options/path characters, and are passed as direct argv elements. stdin is isolated, commands have a 5 second deadline and 4 MiB output cap, and privilege diagnostics never prompt or elevate.
+Start and Stop use the documented `launchctl start|stop` commands in the active
+namespace. Restart uses `kickstart -k` in the selected domain: `system` for a
+root System job or `gui/<uid>` for a current-user GUI job. Labels are bounded
+and passed as direct arguments. Commands have a 5-second deadline, bounded
+output, isolated stdin, and no prompt or elevation.
 
-The provider returns Requested only. Shared Services confirmation verifies Active/Inactive from fresh launchctl output. System-scope launchd jobs, disabled-job enablement and non-GUI `user/<uid>` restart domains remain separate future work.
+The provider returns acceptance. Services confirmation checks fresh launchctl
+state. Disabled-job changes and domains not selected by ADR 0028 remain outside
+this adapter.
 
 ## Consequences
 
-- macOS local users get real current-domain launchd services with safe Start/Stop/Restart attempts and honest session/domain failures.
-- System daemons are not mislabeled User scope and are not silently controlled through sudo.
-- Real mutation tests remain fake-only; native CI may enumerate the current domain without altering production jobs.
+- Ordinary users can inspect and control current-user launchd jobs. A root
+  session can inspect and control the System domain.
+- A non-GUI SSH session may honestly lack a `gui/<uid>` domain for restart.
+- Native tests enumerate only; real mutation tests use test-owned jobs.
