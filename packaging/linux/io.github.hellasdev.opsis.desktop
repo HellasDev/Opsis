@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Opsis
+GenericName=Host Inspector
+Comment=Cross-platform terminal host inspection for developers and sysadmins
+Exec=opsis
+TryExec=opsis
+Icon=io.github.hellasdev.opsis
+Terminal=true
+Categories=System;Monitor;TerminalEmulator;
+Keywords=ops;monitor;processes;services;logs;network;storage;
+StartupNotify=true

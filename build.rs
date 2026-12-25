@@ -1,9 +1,11 @@
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=packaging/windows/opsis.ico");
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let version = env!("CARGO_PKG_VERSION");
         let mut resource = winresource::WindowsResource::new();
+        resource.set_icon("packaging/windows/opsis.ico");
         resource.set("ProductName", "Opsis");
         resource.set(
             "FileDescription",
