@@ -2214,7 +2214,7 @@ fn stale_age(at: Option<Instant>) -> String {
 fn filesystem_usage(filesystem: &FileSystemInfo) -> Option<f64> {
     let total = filesystem.total_bytes?;
     let used = filesystem.used_bytes?;
-    (total > 0).then(|| used as f64 / total as f64 * 100.0)
+    (total > 0).then_some(used as f64 / total as f64 * 100.0)
 }
 
 fn contains(haystack: &str, needle: &str) -> bool {
