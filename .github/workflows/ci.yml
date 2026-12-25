@@ -11,6 +11,7 @@ jobs:
   test:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -22,12 +23,16 @@ jobs:
           components: rustfmt, clippy
       - name: Format
         if: runner.os == 'Linux'
+        timeout-minutes: 5
         run: cargo fmt --all --check
       - name: Clippy
+        timeout-minutes: 10
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - name: Test
+        timeout-minutes: 10
         run: cargo test --locked --workspace --all-targets
       - name: Release build
+        timeout-minutes: 10
         run: cargo build --locked --release
       - name: Upload release binary
         uses: actions/upload-artifact@v7
