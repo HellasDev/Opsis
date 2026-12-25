@@ -195,7 +195,10 @@ fn parse_lsof(text: &str) -> Vec<SocketInfo> {
 }
 
 fn finalize_socket(current: &mut PendingSocket, rows: &mut Vec<SocketInfo>) {
-    let (Some(protocol), Some(endpoint)) = (current.protocol, current.endpoint.as_deref()) else {
+    let protocol = current.protocol.take();
+    let endpoint = current.endpoint.take();
+    let state_detail = current.state.take();
+    let (Some(protocol), Some(endpoint)) = (protocol, endpoint.as_deref()) else {
         return;
     };
     let (local_text, remote_text) = endpoint
@@ -208,7 +211,7 @@ fn finalize_socket(current: &mut PendingSocket, rows: &mut Vec<SocketInfo>) {
         !matches!(remote.ip(), IpAddr::V4(ip) if ip.is_unspecified()) && remote.port() != 0
     });
     let state = match protocol {
-        TransportProtocol::Tcp => tcp_state(current.state.as_deref(), remote.is_some()),
+        TransportProtocol::Tcp => tcp_state(state_detail.as_deref(), remote.is_some()),
         TransportProtocol::Udp if remote.is_some() => SocketState::Other("connected".to_owned()),
         TransportProtocol::Udp => SocketState::Bound,
     };
@@ -292,6 +295,9 @@ mod tests {
         assert_eq!(rows[1].remote, Some("127.0.0.1:50000".parse().unwrap()));
         assert_eq!(rows[2].local, "[2001:db8::10]:50001".parse().unwrap());
         assert_eq!(rows[2].remote, Some("[2001:db8::20]:443".parse().unwrap()));
+        let node_owner = rows[2].owner.as_ref().expect("node owner");
+        assert_eq!(node_owner.pid, 77);
+        assert_eq!(node_owner.name.as_deref(), Some("node"));
         assert_eq!(rows[3].protocol, TransportProtocol::Udp);
         assert_eq!(rows[3].state, SocketState::Bound);
     }
